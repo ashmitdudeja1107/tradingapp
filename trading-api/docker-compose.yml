@@ -1,0 +1,33 @@
+
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=tasknotesdb
+      - POSTGRES_USER=dbuser
+      - POSTGRES_PASSWORD=dbpass123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d tasknotesdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  api:
+    build: .
+    container_name: tasknotesdb
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://dbuser:dbpass123@db:5432/tasknotesdb
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+volumes:
+  postgres_data:

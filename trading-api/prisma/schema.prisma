@@ -1,0 +1,26 @@
+// This is your Prisma schema file
+
+generator client {
+  provider                     = "prisma-client-py"
+  recursive_type_depth         = 5
+  enable_experimental_decimal  = true
+  interface                    = "asyncio"  // optional but recommended
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TickerData {
+  id       Int      @id @default(autoincrement())
+  datetime DateTime
+  open     Decimal  @db.Decimal(10, 2)
+  high     Decimal  @db.Decimal(10, 2)
+  low      Decimal  @db.Decimal(10, 2)
+  close    Decimal  @db.Decimal(10, 2)
+  volume   Int
+
+  @@map("ticker_data")
+  @@index([datetime])
+}
